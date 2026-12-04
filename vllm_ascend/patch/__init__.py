@@ -193,8 +193,9 @@
 #       which upstream validation rejects.
 #    How:
 #       Override verify_parallel_config to accept DP > 1 or PCP > 1 and keep
-#       the elastic-EP restrictions. Skip this patch when vLLM does not provide
-#       EngramConfig.
+#       the elastic-EP restrictions. Register `Qwen4MoeForConditionalGeneration`
+#       -> `"ple_layer_ids"` via `setdefault` in `_NGRAM_LAYER_FIELDS` when
+#       absent. Skip this patch when vLLM does not provide EngramConfig.
 #   2. `vllm.config.vllm.VllmConfig._resolve_and_verify_engram_config`
 #    Why:
 #       Ascend's unified additional_config.engram_config must be resolved before
@@ -205,8 +206,9 @@
 #    Related PR (if no, explain why):
 #       No, Ascend-specific PCP topology support.
 #    Future Plan:
-#       Remove this patch once upstream natively supports Engram PCP, including
-#       DP x PCP groups and parallel validation.
+#       Remove the Qwen4 MoE registration once all supported vLLM versions
+#       include PR #71659, and remove the parallel override once upstream
+#       natively supports Engram PCP, including DP x PCP groups.
 #       Remove the input adapter when upstream accepts the unified configuration.
 #
 # ** 7. File: platform/patch_eplb.py**
