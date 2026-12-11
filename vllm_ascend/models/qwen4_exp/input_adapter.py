@@ -150,7 +150,10 @@ class Qwen4ExpPreparedInputAdapter:
         for layer in self._layers:
             rotary = layer.rotary_emb
             if (
-                not layer.layer_name.startswith("mtp.")
+                (
+                    not layer.layer_name.startswith("mtp.")
+                    or getattr(layer, "fuse_mtp_qkv_norm_rope", False)
+                )
                 and isinstance(rotary, torch.nn.Module)
                 and not isinstance(rotary, _Qwen4ExpPreparedRotaryEmbedding)
             ):
@@ -173,7 +176,9 @@ class Qwen4ExpPreparedInputAdapter:
             raise ValueError("QSA positions must be one- or two-dimensional")
         prepared_by_cache: dict[tuple[object, ...], torch.Tensor] = {}
         for layer in self._layers:
-            if layer.layer_name.startswith("mtp."):
+            if layer.layer_name.startswith("mtp.") and not getattr(
+                layer, "fuse_mtp_qkv_norm_rope", False
+            ):
                 continue
             cache = layer.rotary_emb.cos_sin_cache
             cache_key = (
