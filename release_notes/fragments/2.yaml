@@ -1,0 +1,11 @@
+pr: 2
+entries:
+  - category: performance
+    text: >-
+      Qwen4Exp QSA indexer metadata construction on Ascend NPUs now uses vLLM's
+      single-launch Triton builder for supported request counts, including
+      prefill and mixed batches, instead of the PyTorch fallback with AI CPU
+      operations. On a single Ascend 950DT (A5) running Qwen4-35B-A3B
+      W4A8-MXFP, AISBench output throughput improved by about 1-2% on
+      no-cache workloads at concurrency 5 and 64; prefix-cache gains varied
+      between runs. No API or configuration changes are required.
